@@ -36,6 +36,62 @@
           }
         }
       }
+    },
+    {
+      "includes": ["app/domain/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-dom",
+                      "react-router",
+                      "drizzle-orm",
+                      "drizzle-orm/**",
+                      "postgres",
+                      "~/db/**",
+                      "~/routes/**",
+                      "~/components/**"
+                    ],
+                    "message": "app/domain/ skal være ren logikk: ingen React, ruter eller database."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["app/routes/**", "app/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "drizzle-orm",
+                      "drizzle-orm/**",
+                      "postgres",
+                      "~/db/client.server",
+                      "~/db/schema"
+                    ],
+                    "message": "Databasetilgang skal gå via ~/db/queries/*."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "javascript": {
