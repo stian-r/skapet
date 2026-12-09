@@ -13,7 +13,7 @@ React Router v8 og Vite 8 er nyere enn mye eksempelkode på nettet. Les `.agents
 ```sh
 pnpm db:up          # Postgres i Docker (port 5434, databasene skapet og skapet_test)
 pnpm dev            # dev-server, leser .env
-pnpm lint           # Biome (pnpm format for å fikse)
+pnpm lint           # Biome + TODO-sjekk (pnpm format for å fikse formatering)
 pnpm typecheck
 pnpm test           # Vitest
 pnpm test:e2e       # Playwright mot produksjonsbygg, Pixel 7-viewport
@@ -32,6 +32,8 @@ Før commit: `pnpm lint && pnpm typecheck && pnpm test`.
 - `app/components/ui/` – generert av shadcn. Ikke rediger for hånd utover det som trengs; legg til med `pnpm dlx shadcn@latest add <navn>` og sjekk at importen blir `~/lib/utils` (CLI-en har skrevet `"cn"` før).
 - Server-only kode har `.server.ts`-suffiks.
 
+Lagdelingen håndheves av Biome (`noRestrictedImports` i `biome.json`): `domain/` kan ikke importere React, ruter eller database, og ruter/komponenter kan ikke importere Drizzle eller db-klienten direkte.
+
 ## Domeneregler
 
 - Hver ingrediens har én enhetsfamilie: vekt (lagres i g), volum (ml) eller antall (stk). Konvertering bare innen familien.
@@ -42,5 +44,48 @@ Før commit: `pnpm lint && pnpm typecheck && pnpm test`.
 
 ## Konvensjoner
 
-- UI-tekst på norsk (bokmål). Kode, tabeller og kolonner på engelsk.
-- Små, fokuserte commits som er lette å reviewe – én logisk endring per commit. Conventional commits-prefiks (`feat:`, `fix:`, `chore:`, `test:`), beskrivelse på norsk.
+Få regler. Det som kan sjekkes av et verktøy, sjekkes av et verktøy.
+
+### Språk
+
+- Kode på engelsk: identifikatorer, tabeller, kolonner, filnavn.
+- Alt mennesker leser er på norsk bokmål: UI-tekst, URL-er (uten æøå), commits, PR-er, kommentarer, testnavn og docs.
+- UI-tekst skrives rett i komponentene. Ingen i18n før det faktisk trengs.
+
+### Ordliste
+
+Bruk alltid disse oversettelsene, ikke synonymer. Nye domeneord legges inn her i samme PR som innfører dem.
+
+| Norsk (UI)                        | Kode                                         |
+| --------------------------------- | -------------------------------------------- |
+| husstand                          | `household`                                  |
+| oppskrift                         | `recipe`                                     |
+| ingrediens                        | `ingredient`                                 |
+| porsjoner                         | `servings`                                   |
+| ukeplan / middag på en dag        | `mealPlan` / `mealPlanEntry`                 |
+| handleliste / linje               | `shoppingList` / `shoppingListItem`          |
+| kjøleskap                         | `inventory` / `inventoryItem`                |
+| har alltid                        | `alwaysHave`                                 |
+| enhetsfamilie (vekt/volum/antall) | `unitFamily` (`weight` / `volume` / `count`) |
+| laget                             | `cooked`                                     |
+| fullfør handletur                 | `completeShoppingTrip`                       |
+
+### Teknisk gjeld
+
+- Snarveier er lov, men skal merkes `TODO(#123): …` med et GitHub-issue. `pnpm lint` stopper TODO/FIXME/HACK uten issue.
+- Ingen `any`, `@ts-ignore` eller `biome-ignore` uten en kommentar som forklarer hvorfor.
+- Ikke bygg for fremtidige behov. Lag en abstraksjon først når den har to konkrete brukere.
+- En ny avhengighet må begrunnes i commit-meldingen. Foretrekk plattformen og det vi allerede har.
+- Skjemaet endres bare via genererte Drizzle-migrasjoner (`pnpm db:generate`). En migrasjon som er merget, redigeres aldri.
+
+### Tester (etter risiko)
+
+- `app/domain/` har alltid enhetstester.
+- `app/db/queries/` har integrasjonstester mot `skapet_test`, også for at én husstand ikke ser en annens data.
+- Hver brukerflyt har én e2e-test for hovedløpet.
+- Ren visning testes ikke separat. Vi har ikke noe krav om dekningsprosent.
+
+### Commits og PR-er
+
+- Små commits med én logisk endring hver. Conventional commits-prefiks (`feat:`, `fix:`, `refactor:`, `chore:`, `test:`, `docs:`), beskrivelse på norsk.
+- Én PR per fase eller mindre. CI skal være grønn før merge.
