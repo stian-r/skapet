@@ -15,8 +15,8 @@ pnpm db:up          # Postgres i Docker (port 5434, databasene skapet og skapet_
 pnpm dev            # dev-server, leser .env
 pnpm lint           # Biome + TODO-sjekk (pnpm format for å fikse formatering)
 pnpm typecheck
-pnpm test           # Vitest
-pnpm test:e2e       # Playwright mot produksjonsbygg, Pixel 7-viewport
+pnpm test           # Vitest: enhetstester + integrasjonstester mot skapet_test
+pnpm test:e2e       # Playwright mot produksjonsbygg og tom skapet_test, Pixel 7-viewport
 pnpm db:generate    # ny migrasjon fra app/db/schema.ts
 pnpm db:migrate
 ```
@@ -33,6 +33,14 @@ Før commit: `pnpm lint && pnpm typecheck && pnpm test`.
 - Server-only kode har `.server.ts`-suffiks.
 
 Lagdelingen håndheves av Biome (`noRestrictedImports` i `biome.json`): `domain/` kan ikke importere React, ruter eller database, og ruter/komponenter kan ikke importere Drizzle eller db-klienten direkte.
+
+### Innlogging
+
+- Better Auth kalles bare fra server-kode (`auth.api.*` i actions og middleware). HTTP-handleren er ikke montert, så det finnes ingen offentlig registrering.
+- Ruter under `routes/app-layout.tsx` er beskyttet av `requireUser`. Hent brukeren og husstanden med `context.get(currentUserContext)`.
+- Første bruker oppretter husstanden. Senere brukere kommer bare inn via invitasjonslenke.
+- Better Auth-tabellene i `schema.ts` er skrevet for hånd etter `@better-auth/core` (CLI-en er utdatert). Sjekk dem mot `db/get-tables` når Better Auth oppgraderes.
+- Lenker med knappestil: bruk `<Link className={buttonVariants(...)}>`, ikke `Button render={<Link />}`, som gir `role="button"`.
 
 ## Domeneregler
 
@@ -59,6 +67,8 @@ Bruk alltid disse oversettelsene, ikke synonymer. Nye domeneord legges inn her i
 | Norsk (UI)                        | Kode                                         |
 | --------------------------------- | -------------------------------------------- |
 | husstand                          | `household`                                  |
+| medlem                            | `householdMember`                            |
+| invitasjon                        | `invitation`                                 |
 | oppskrift                         | `recipe`                                     |
 | ingrediens                        | `ingredient`                                 |
 | porsjoner                         | `servings`                                   |
