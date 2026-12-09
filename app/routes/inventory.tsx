@@ -4,7 +4,7 @@ export function meta() {
   return [{ title: "Kjøleskap – Skapet" }];
 }
 
-export default function Fridge() {
+export default function Inventory() {
   return (
     <>
       <PageHeader title="Kjøleskap" />
