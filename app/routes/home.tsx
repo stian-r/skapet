@@ -1,13 +1,5 @@
-import type { Route } from "./+types/home";
+import { redirect } from "react-router";
 
-export function meta(_: Route.MetaArgs) {
-  return [{ title: "Skapet" }];
-}
-
-export default function Home() {
-  return (
-    <main className="p-4">
-      <h1 className="text-2xl font-semibold">Skapet</h1>
-    </main>
-  );
+export function loader() {
+  return redirect("/uke");
 }
