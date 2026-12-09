@@ -3,6 +3,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   foreignKey,
   index,
   integer,
@@ -206,5 +207,33 @@ export const recipeIngredients = pgTable(
     }).onDelete("cascade"),
     unique().on(t.recipeId, t.ingredientId),
     index().on(t.ingredientId),
+  ],
+);
+
+// --- Ukeplan ---------------------------------------------------------------
+
+// Én middag per dag. Porsjoner kopieres fra oppskriften og kan justeres per dag.
+export const mealPlanEntries = pgTable(
+  "meal_plan_entries",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid()
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    date: date({ mode: "string" }).notNull(),
+    recipeId: uuid().notNull(),
+    servings: integer().notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    // Cascade av samme grunn som for oppskriftslinjene: ellers stopper sletting
+    // av husstanden. Sletter man en oppskrift, forsvinner den fra ukeplanen.
+    foreignKey({
+      columns: [t.recipeId, t.householdId],
+      foreignColumns: [recipes.id, recipes.householdId],
+    }).onDelete("cascade"),
+    unique().on(t.householdId, t.date),
+    index().on(t.recipeId),
   ],
 );
