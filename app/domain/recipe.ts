@@ -10,6 +10,7 @@ import {
 } from "./units";
 
 export const MAX_INGREDIENT_NAME_LENGTH = 60;
+export const MAX_SERVINGS = 50;
 
 export type RecipeLineInput = {
   name: string;
