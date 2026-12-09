@@ -8,6 +8,13 @@
       "when": 1796851220204,
       "tag": "0000_init_auth_households",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796853997372,
+      "tag": "0001_ingredients_recipes",
+      "breakpoints": true
     }
   ]
 }
