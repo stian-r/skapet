@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   baseUnitOf,
   bestUnit,
+  defaultUnitFor,
   formatAmount,
   formatQuantityInput,
   fromBase,
@@ -51,6 +52,12 @@ describe("kompatibilitet", () => {
     expect(unitsFor("g")).toEqual(["g", "kg"]);
     expect(unitsFor("ml")).toEqual(["krm", "ts", "ss", "ml", "dl", "l"]);
     expect(unitsFor("fedd")).toEqual(["fedd"]);
+  });
+
+  it("foreslår dl for væsker og basisenheten ellers", () => {
+    expect(defaultUnitFor("ml")).toBe("dl");
+    expect(defaultUnitFor("g")).toBe("g");
+    expect(defaultUnitFor("fedd")).toBe("fedd");
   });
 
   it("finner basisenhet og familie", () => {

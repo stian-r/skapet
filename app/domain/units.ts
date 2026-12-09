@@ -68,6 +68,11 @@ export function unitsFor(base: BaseUnit): Unit[] {
   return UNITS.filter((u) => definitions[u].base === base);
 }
 
+/** Enheten skjemaet foreslår for en ingrediens, f.eks. dl for væsker. */
+export function defaultUnitFor(base: BaseUnit): Unit {
+  return base === "ml" ? "dl" : base;
+}
+
 export function isCompatible(unit: Unit, base: BaseUnit): boolean {
   return definitions[unit].base === base;
 }
