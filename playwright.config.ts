@@ -28,7 +28,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm build && pnpm start",
+    // Playwright starter webServer før globalSetup, så databasen må migreres her.
+    // globalSetup tømmer den etterpå.
+    command: "pnpm exec drizzle-kit migrate && pnpm build && pnpm start",
     url: baseURL,
     // Aldri gjenbruk en server som kjører: den kan peke på dev-databasen.
     reuseExistingServer: false,
