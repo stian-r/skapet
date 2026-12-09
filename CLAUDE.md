@@ -29,7 +29,7 @@ Før commit: `pnpm lint && pnpm typecheck && pnpm test`.
 - `app/db/schema.ts` – Drizzle-skjema. Alle husstandsdata har `household_id`.
 - `app/db/queries/` – all DB-tilgang. Hver funksjon tar `householdId`. Ingen rå queries i ruter.
 - `app/routes/` – ruter, registrert manuelt i `app/routes.ts`. Filnavn på engelsk, URL-er på norsk (`/uke`, `/handleliste`, `/kjoleskap`, `/oppskrifter`).
-- `app/components/ui/` – generert av shadcn. Ikke rediger for hånd utover det som trengs; legg til med `pnpm dlx shadcn@latest add <navn>` og sjekk at importen blir `~/lib/utils` (CLI-en har skrevet `"cn"` før).
+- `app/components/ui/` – generert av shadcn. Ikke rediger for hånd utover det som trengs; legg til med `pnpm dlx shadcn@latest add <navn>` og sjekk at importen blir `~/lib/utils`. CLI-en skriver `"cn"` og legger til en `cn`-pakke; rett importen og kjør `pnpm remove cn`.
 - Server-only kode har `.server.ts`-suffiks.
 
 Lagdelingen håndheves av Biome (`noRestrictedImports` i `biome.json`): `domain/` kan ikke importere React, ruter eller database, og ruter/komponenter kan ikke importere Drizzle eller db-klienten direkte.
@@ -44,7 +44,9 @@ Lagdelingen håndheves av Biome (`noRestrictedImports` i `biome.json`): `domain/
 
 ## Domeneregler
 
-- Hver ingrediens har én enhetsfamilie: vekt (lagres i g), volum (ml) eller antall (stk). Konvertering bare innen familien.
+- Hver ingrediens har én basisenhet som mengder lagres i: g (vekt), ml (volum) eller en egen telleenhet (stk, boks, pk, fedd, bunt). Konvertering skjer bare innen vekt og volum. Telleenheter konverteres aldri, så 1 boks og 1 stk er ulike ting.
+- Ingrediensnavn er unike per husstand uten hensyn til store og små bokstaver. En ingrediens som allerede finnes, beholder basisenheten sin.
+- Mengde i en oppskrift er valgfri («etter smak»).
 - «Har alltid»-ingredienser kommer aldri på handlelisten og lagerføres ikke.
 - Lager blir aldri negativt.
 - Handleliste = ukens ikke-lagde middager (skalert på porsjoner) − kjøleskap. Avhukede og manuelle linjer røres ikke ved ny synk.
@@ -71,7 +73,10 @@ Bruk alltid disse oversettelsene, ikke synonymer. Nye domeneord legges inn her i
 | invitasjon                        | `invitation`                                 |
 | oppskrift                         | `recipe`                                     |
 | ingrediens                        | `ingredient`                                 |
+| ingrediens i en oppskrift         | `recipeIngredient`                           |
 | porsjoner                         | `servings`                                   |
+| mengde / enhet                    | `quantity` / `unit`                          |
+| basisenhet                        | `baseUnit`                                   |
 | ukeplan / middag på en dag        | `mealPlan` / `mealPlanEntry`                 |
 | handleliste / linje               | `shoppingList` / `shoppingListItem`          |
 | kjøleskap                         | `inventory` / `inventoryItem`                |

@@ -1,13 +1,21 @@
 // Drizzle-skjema. Kolonnenavn blir snake_case via `casing` i drizzle.config.ts og db-klienten.
 // All husstandsdata skal ha householdId og hentes via app/db/queries/*.
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  foreignKey,
   index,
+  integer,
+  numeric,
+  pgEnum,
   pgTable,
   text,
   timestamp,
+  unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { BASE_UNITS, UNITS } from "../domain/units";
 
 const createdAt = () =>
   timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -124,4 +132,79 @@ export const invitations = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index().on(t.householdId)],
+);
+
+// --- Ingredienser og oppskrifter -------------------------------------------
+// Barnetabeller peker på (id, householdId) i foreldretabellen med sammensatte
+// fremmednøkler. Da kan databasen aldri koble en oppskrift til en annen husstands
+// ingrediens, selv om applikasjonskoden skulle ha en feil.
+
+export const baseUnitEnum = pgEnum("base_unit", BASE_UNITS);
+export const unitEnum = pgEnum("unit", UNITS);
+
+export const ingredients = pgTable(
+  "ingredients",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid()
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    baseUnit: baseUnitEnum().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.id, t.householdId),
+    uniqueIndex("ingredients_household_name_unique").on(
+      t.householdId,
+      sql`lower(${t.name})`,
+    ),
+  ],
+);
+
+export const recipes = pgTable(
+  "recipes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid()
+      .notNull()
+      .references(() => households.id, { onDelete: "cascade" }),
+    name: text().notNull(),
+    servings: integer().notNull(),
+    instructions: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [unique().on(t.id, t.householdId), index().on(t.householdId)],
+);
+
+export const recipeIngredients = pgTable(
+  "recipe_ingredients",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid().notNull(),
+    recipeId: uuid().notNull(),
+    ingredientId: uuid().notNull(),
+    // Mengde i ingrediensens basisenhet. Null betyr «etter smak».
+    quantity: numeric({ precision: 12, scale: 3, mode: "number" }),
+    // Enheten mengden ble skrevet i, brukes til visning.
+    unit: unitEnum().notNull(),
+    position: integer().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.recipeId, t.householdId],
+      foreignColumns: [recipes.id, recipes.householdId],
+    }).onDelete("cascade"),
+    // Cascade, fordi Postgres ellers stopper sletting av en hel husstand: kaskadene
+    // kjøres hver for seg, og ingrediensene slettes før oppskriftslinjene.
+    // NB: sletting av en ingrediens fjerner den fra oppskriftene. Sjekk bruk i appen
+    // før en slik funksjon lages.
+    foreignKey({
+      columns: [t.ingredientId, t.householdId],
+      foreignColumns: [ingredients.id, ingredients.householdId],
+    }).onDelete("cascade"),
+    unique().on(t.recipeId, t.ingredientId),
+    index().on(t.ingredientId),
+  ],
 );
