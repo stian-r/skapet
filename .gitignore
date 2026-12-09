@@ -2,6 +2,12 @@
 .env
 /node_modules/
 
+# Test- og verktøyutdata
+/coverage/
+/playwright-report/
+/test-results/
+/.playwright-mcp/
+
 # React Router
 /.react-router/
 /build/

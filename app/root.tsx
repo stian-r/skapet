@@ -43,9 +43,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (isRouteErrorResponse(error)) {
     message = error.status === 404 ? "404" : "Feil";
     details =
-      error.status === 404
-        ? "Fant ikke siden."
-        : error.statusText || details;
+      error.status === 404 ? "Fant ikke siden." : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
