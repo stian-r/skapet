@@ -17,6 +17,7 @@ export default [
     route("handleliste", "routes/shopping.tsx"),
     route("kjoleskap", "routes/inventory.tsx"),
     route("oppskrifter", "routes/recipes.tsx"),
+    route("oppskrifter/:recipeId", "routes/recipe.tsx"),
     route("husstand", "routes/household.tsx"),
   ]),
 ] satisfies RouteConfig;
