@@ -47,6 +47,8 @@ Lagdelingen håndheves av Biome (`noRestrictedImports` i `biome.json`): `domain/
 - Hver ingrediens har én basisenhet som mengder lagres i: g (vekt), ml (volum) eller en egen telleenhet (stk, boks, pk, fedd, bunt). Konvertering skjer bare innen vekt og volum. Telleenheter konverteres aldri, så 1 boks og 1 stk er ulike ting.
 - Ingrediensnavn er unike per husstand uten hensyn til store og små bokstaver. En ingrediens som allerede finnes, beholder basisenheten sin.
 - Mengde i en oppskrift er valgfri («etter smak»).
+- Ukeplanen har maks én middag per dag, og den er alltid en oppskrift. Porsjoner kopieres fra oppskriften og kan justeres per dag. Slettes oppskriften, forsvinner den fra planen.
+- Datoer i ukeplanen er kalenderdatoer (`YYYY-MM-DD`, se `domain/week.ts`). Uker er ISO-uker fra mandag, og «i dag» er alltid norsk tid.
 - «Har alltid»-ingredienser kommer aldri på handlelisten og lagerføres ikke.
 - Lager blir aldri negativt.
 - Handleliste = ukens ikke-lagde middager (skalert på porsjoner) − kjøleskap. Avhukede og manuelle linjer røres ikke ved ny synk.

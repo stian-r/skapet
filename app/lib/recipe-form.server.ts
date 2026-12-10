@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { RecipeInput } from "~/db/queries/recipes.server";
 import {
   type ExistingIngredient,
+  MAX_SERVINGS,
   type RecipeLineInput,
   resolveRecipeLines,
 } from "~/domain/recipe";
@@ -31,7 +32,7 @@ const headerSchema = z.object({
     .number({ error: "Skriv antall porsjoner." })
     .int("Skriv et helt antall porsjoner.")
     .min(1, "Minst 1 porsjon.")
-    .max(50, "Maks 50 porsjoner."),
+    .max(MAX_SERVINGS, `Maks ${MAX_SERVINGS} porsjoner.`),
   instructions: z
     .string()
     .trim()
